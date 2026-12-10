@@ -10,6 +10,7 @@ BloodLink is a database-driven web application for managing donor records, hospi
 | --- | --- | --- |
 | Illiyeen Khan (Leader) | 242-50-003 | [Illiyeen-003](https://github.com/Illiyeen-003) |
 | Ruma Akter | 242-50-004 | [Ruha-004](https://github.com/Ruha-004) |
+| Sumaiya Islam | 242-50-027 | — |
 
 ## Features
 
