@@ -1,0 +1,23 @@
+{
+  "name": "bloodlink",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Academic Blood Bank and Emergency Donor Network",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node Backend/server.js",
+    "setup": "node Database/setup.js",
+    "test": "node --test Tests/unit.test.js Tests/stock_routes.test.js Tests/donor_account.test.js",
+    "test:live": "node Tests/live.js",
+    "check": "node Tests/check.js",
+    "test:stock": "node --test Tests/stock_routes.test.js",
+    "reset:demo": "node Database/reset_demo.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0"
+  }
+}

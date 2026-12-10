@@ -1,0 +1,6 @@
+import {api,page,table,column,pill,button,edit,mutate,field} from '/shared/Utilities/ui.js';
+export async function render(root,ctx){
+ const rows=await api('/users');const fields=[field('hospital','Hospital name',{maxlength:100,wide:true}),field('district','District',{maxlength:50}),field('phone','Hospital phone',{maxlength:20}),field('full_name','Contact person',{maxlength:100}),field('email','Login email',{type:'email',maxlength:190}),field('password','Temporary password',{type:'password',minlength:8,maxlength:128})];
+ const target=page(root,'Registered hospitals','',{label:'+ Register hospital',action:()=>edit('Register hospital',fields,{},v=>api('/users','POST',v),ctx.refresh)});
+ table(target,rows,[column('Hospital','hospital'),column('District','district'),column('Phone','phone'),column('Contact','full_name'),column('Login email','email'),column('Status','active',v=>pill(v?'Active':'Disabled'))],r=>[button('Edit',()=>edit('Edit hospital',fields.filter(f=>f.name!=='password'),r,v=>api('/users/'+r.id,'PUT',v),ctx.refresh)),button(r.active?'Disable':'Enable',()=>mutate('/users/'+r.id,'PATCH',{active:!r.active},r.active?'Disable this account?':'Enable this account?',ctx.refresh),r.active?'danger':'secondary')]);
+}

@@ -1,0 +1,20 @@
+import {api,toast,esc} from '/shared/Utilities/ui.js';
+import {render as dashboard} from '/modules/Dashboard/panel.js';
+import {render as donors} from '/modules/Donor_Management/panel.js';
+import {render as find} from '/modules/Emergency_Search/panel.js';
+import {render as requests} from '/modules/Blood_Requests/panel.js';
+import {render as donations} from '/modules/Donations/panel.js';
+import {render as inventory} from '/modules/Inventory/panel.js';
+import {render as users} from '/modules/User_Management/panel.js';
+import {render as profile} from '/modules/Profile/panel.js';
+import {render as donorAccount} from '/modules/Donor_Account/panel.js';
+const $=id=>document.getElementById(id),ctx={user:null,search:null};
+const pages=[['donor_account','My donor account',donorAccount,['DONOR']],['dashboard','Dashboard',dashboard,['ADMIN','STAFF']],['donors','Donors',donors,['ADMIN','STAFF']],['find','Find donors',find,['ADMIN','STAFF']],['requests','Blood requests',requests,['ADMIN','STAFF']],['donations','Donations',donations,['ADMIN','STAFF']],['inventory','Hospital stock',inventory,['ADMIN','STAFF']],['users','Registered hospitals',users,['ADMIN']],['profile','My profile',profile,['ADMIN','STAFF','DONOR']]];
+let current='dashboard',version=0;
+const tableSearch = new Map();
+function label(p){return p[1];}
+function accountName(u){return u.role==='STAFF'?(u.hospital_name||u.full_name):u.full_name;}
+async function show(id){const page=pages.find(p=>p[0]===id&&p[3].includes(ctx.user.role));if(!page)return;const prior=$('content').querySelector('input[type=search]');if(prior)tableSearch.set(current,prior.value);current=id;const v=++version;document.querySelectorAll('.nav-button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('crumb').textContent='BloodLink / '+label(page);$('sidebar').classList.remove('open');$('content').innerHTML='<p class="muted">Loading…</p>';const staging=document.createElement('div');try{const viewCtx={get user(){return ctx.user;},get search(){return ctx.search;},set search(value){if(v===version)ctx.search=value;},refresh:()=>v===version?show(id):Promise.resolve()};await page[2](staging,viewCtx);if(v!==version)return;$('content').replaceChildren(staging);staging.querySelector('#refresh').onclick=()=>show(id);const search=staging.querySelector('input[type=search]');if(search&&tableSearch.has(id)){search.value=tableSearch.get(id);search.dispatchEvent(new Event('input'));}
+try{const fresh=await api('/auth/me');if(v!==version)return;ctx.user=fresh;$('account-name').textContent=accountName(fresh);$('avatar').textContent=accountName(fresh).charAt(0).toUpperCase();}catch(e){if(v===version)toast(e.message,true);}}catch(e){if(v!==version)return;$('content').innerHTML=`<div class="notice">${esc(e.message)}</div><button id="retry" class="secondary">Retry</button>`;$('retry').onclick=()=>show(id);toast(e.message,true);}}
+async function init(){try{ctx.user=await api('/auth/me');}catch(e){$('content').innerHTML=`<div class="notice">${esc(e.message)}</div><a href="/">Return to sign in</a>`;return;}const u=ctx.user;$('account-name').textContent=accountName(u);$('account-role').textContent={ADMIN:'Administrator',STAFF:'Hospital',DONOR:'Donor'}[u.role];$('avatar').textContent=accountName(u).charAt(0).toUpperCase();const visible=pages.filter(p=>p[3].includes(u.role));const navButton=p=>`<button class="nav-button" data-page="${p[0]}">${esc(label(p))}</button>`;$('nav').innerHTML=visible.map(navButton).join('');$('nav').onclick=e=>{const b=e.target.closest('[data-page]');if(b)show(b.dataset.page);};$('menu').onclick=()=>$('sidebar').classList.toggle('open');$('logout').onclick=async()=>{try{await api('/auth/logout','POST');location.replace('/');}catch(e){toast(e.message,true);}};for(const id of ['close-dialog','cancel-dialog'])$(id).onclick=()=>$('dialog').close();$('dialog').addEventListener('cancel',e=>{if($('dialog-save').disabled)e.preventDefault();});await show(u.role==='DONOR'?'donor_account':'dashboard');}
+init();

@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+.env
+.env.*
+!.env.example
+config.js
+*.log
+*.sql.backup
+.DS_Store
+
+Local_Backups/

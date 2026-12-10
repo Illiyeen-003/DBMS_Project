@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS hospitals (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    district VARCHAR(50) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    UNIQUE (name, district)
+) ENGINE=InnoDB;
